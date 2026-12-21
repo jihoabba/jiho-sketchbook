@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff3db">
+<title>지호의 스케치북</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+ <div>
+  <button id="gallery" aria-label="그림 고르기" title="그림 고르기"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" rx="5" fill="#a7d9f2"/><circle cx="21" cy="11" r="3.3" fill="#ffbe32" stroke="none"/><path d="M3 21l7-8 8 9 5-5 6 6q0 5-5 5H8q-5 0-5-5Z" fill="#8bc575"/></svg></button>
+  <button id="view" aria-label="도안만 보기" title="도안만 보기"><svg viewBox="0 0 32 32"><path d="M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8" stroke-width="3.5"/></svg></button>
+ </div>
+ <h1>지호의 스케치북<svg viewBox="0 0 36 36"><path d="M18 3l4 10 11 2-9 7 2 11-9-6-10 5 3-11-7-8 11-1Z" stroke="#f2a31a" stroke-width="4" fill="#ffe593"/></svg></h1>
+ <div>
+  <button id="undo" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 32 32"><path d="M12 5l-8 8 8 8M5 13h13q10 0 10 13" stroke-width="4"/></svg></button>
+  <button id="redo" aria-label="다시 실행" title="다시 실행" disabled><svg viewBox="0 0 32 32"><path d="M20 5l8 8-8 8m7-8H14Q4 13 4 26" stroke-width="4"/></svg></button>
+  <button id="done" aria-label="작품 완성" title="작품 완성"><svg viewBox="0 0 32 32"><path d="M5 16l7 8L27 8" stroke="#fffdf0" stroke-width="5"/></svg></button>
+ </div>
+</header>
+<main>
+ <section id="book" aria-label="색칠 공부">
+  <div id="example" class="page"><canvas id="sample" aria-label="채색 예시"></canvas></div>
+  <div id="paper" class="page"><div id="surface"><canvas id="paint" aria-label="색칠하는 도화지"></canvas><canvas id="lines" aria-hidden="true"></canvas></div></div>
+ </section>
+</main>
+<footer>
+ <div id="tray" aria-label="그림 도구">
+  <div id="colors"></div>
+  <button id="eraser" aria-label="지우개" title="지우개"><span></span></button>
+  <button id="settings" title="그리기 설정" aria-label="그리기 설정"><svg viewBox="0 0 32 32"><path d="M4 9h24M4 23h24" stroke-width="3"/><circle cx="11" cy="9" r="4" fill="#fff2d7"/><circle cx="21" cy="23" r="4" fill="#fff2d7"/></svg></button>
+ </div>
+</footer>
+<dialog id="popup"><div class="heading"><h2 id="heading"></h2><button id="close" aria-label="닫기">✕</button></div><div id="panel"></div></dialog>
+<div id="toast" role="status"></div>
+<script>const pages=/*DATA*/;</script>
+<script>/*APP*/</script>
+</body>
+</html>
