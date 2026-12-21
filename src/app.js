@@ -28,6 +28,9 @@ function noise(){
 noise();
 // Save only the child's marks in this browser. Keys include the outline revision.
 const session=new Map();
+// A clear is one undo step. Only marks after the last clear belong in storage.
+const clearMark=Symbol('clear');
+const visibleStrokes=()=>strokes.slice(strokes.lastIndexOf(clearMark)+1);
 const database=new Promise(resolve=>{
   try {
     const request=indexedDB.open(base+'drawings',1);
@@ -56,7 +59,7 @@ function storageWarning(){
   warned=true;
 }
 async function save(){
-  const k=key(current), data=strokes.slice();
+  const k=key(current), data=visibleStrokes();
   session.set(k,data);
   const db=await database;
   if(!db) return storageWarning();
@@ -89,7 +92,8 @@ function layout(){
   $('view').setAttribute('aria-pressed',String(solo));
   const label=solo?'두 쪽 보기':'도안만 보기';
   $('view').title=label; $('view').setAttribute('aria-label',label);
-  $('view').querySelector('path').setAttribute('d',solo?'M16 7Q10 4 3 6v20q7-2 13 1 6-3 13-1V6q-7-2-13 1v20':'M5 13V5h8m6 0h8m0 0v8m0 6v8h-8m-6 0H5v-8');
+  $('view').querySelector('path').setAttribute('d',solo?'M6 4h20v24H6Z':'M16 7Q10 4 3 6v20q7-2 13 1 6-3 13-1V6q-7-2-13 1v20');
+  $('fold').setAttribute('d',solo?'M11 11h10m-10 5h10m-10 5h6':'M7 12h5m-5 5h5m8-5h5m-5 5h5');
   for(const el of [surface,sample]){
     const page=el.parentElement;
     const pad=parseFloat(getComputedStyle(page).paddingLeft)*2;
@@ -100,6 +104,46 @@ function layout(){
 new ResizeObserver(layout).observe($('book'));
 function toggle(){if(!ready||!current.hasRef||active)return;large=!large;set('large',+large);layout()}
 $('view').onclick=sample.onclick=toggle;
+// Browser fullscreen is independent of the one/two-page layout.
+const fullButton=$('fullscreen');
+const inFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function syncFullscreen(){
+  const on=inFullscreen();
+  fullButton.title=on?'전체 화면 종료':'전체 화면';
+  fullButton.setAttribute('aria-label',fullButton.title);
+  fullButton.setAttribute('aria-pressed',String(on));
+  fullButton.querySelector('path').setAttribute('d',on?
+    'M4 12h8V4m8 0v8h8m0 8h-8v8m-8 0v-8H4':
+    'M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8');
+  requestAnimationFrame(layout);
+}
+function fullscreenHelp(){
+  if(inFullscreen())return;
+  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+    toast('이미 홈 화면에서 앱으로 열려 있어요.');
+    return;
+  }
+  dialog('전체 화면을 열 수 없어요','<p>아이패드에서는 Safari 공유 메뉴에서 <b>홈 화면에 추가</b>를 선택해 주세요. 메뉴에 없으면 더 보기를 눌러 보세요.</p><p>‘웹 앱으로 열기’가 보이면 켜고 추가한 뒤, 홈 화면의 아이콘을 누르면 주소창 없이 열려요.</p>');
+}
+fullButton.onclick=async()=>{
+  if(active)return;
+  const root=document.documentElement;
+  const exit=inFullscreen();
+  const action=exit?(document.exitFullscreen||document.webkitExitFullscreen):
+    (root.requestFullscreen||root.webkitRequestFullscreen);
+  try{
+    if(!action)throw new Error('Fullscreen unavailable');
+    await action.call(exit?document:root);
+  }catch{
+    if(exit)toast('기기의 전체 화면 종료 버튼을 눌러 주세요.');
+    else fullscreenHelp();
+  }
+};
+for(const prefix of ['','webkit']){
+  document.addEventListener(prefix+'fullscreenchange',syncFullscreen);
+  document.addEventListener(prefix+'fullscreenerror',fullscreenHelp);
+}
+syncFullscreen();
 async function openPage(p){
   finish();ready=false;
   const t=++turn;
@@ -160,10 +204,11 @@ function segment(s,i,d){
 function buttons(){
   $('undo').disabled=!strokes.length;
   $('redo').disabled=!future.length;
+  $('clear').disabled=!strokes.length||strokes[strokes.length-1]===clearMark;
 }
 function redraw(){
   ctx.clearRect(0,0,paint.width,paint.height);
-  for(const s of strokes){
+  for(const s of visibleStrokes()){
     let d=0;
     for(let i=0;i<s.points.length;i+=2)d=segment(s,i,d);
   }
@@ -247,12 +292,19 @@ function options(){
   });
   $('pen').textContent='펜슬 전용 '+(penOnly?'켜짐':'꺼짐');
   $('pen').onclick=()=>{penOnly=!penOnly;set('pen',+penOnly);options()};
-  $('reset').onclick=()=>{
-    dialog('다시 그릴까?','<p>지금 그림에 칠한 색이 모두 지워져요.</p><div class="row"><button class="action" id="back">그대로 둘래</button><button class="action warn" id="yes">모두 지우기</button></div>');
-    $('yes').onclick=()=>{strokes=[];future=[];redraw();save();popup.close()};
-    $('back').onclick=()=>popup.close();
+  $('reset').disabled=$('clear').disabled;
+  $('reset').onclick=confirmClear;
+}
+function confirmClear(){
+  if(active||!ready||$('clear').disabled)return;
+  dialog('모두 지울까?','<p>지금 그림에 칠한 색만 지워요. 다른 그림은 그대로 남아요.</p><div class="row"><button class="action" id="back">그대로 둘래</button><button class="action warn" id="yes">모두 지우기</button></div>');
+  $('back').onclick=()=>popup.close();
+  $('yes').onclick=()=>{
+    strokes.push(clearMark);future=[];redraw();save();popup.close();
+    toast('지웠어요. ↶ 버튼을 누르면 되돌릴 수 있어요.');
   };
 }
+$('clear').onclick=confirmClear;
 $('settings').onclick=options;
 $('done').onclick=()=>{
   if(active||!ready)return;

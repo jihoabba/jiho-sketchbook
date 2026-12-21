@@ -54,8 +54,10 @@ p{font-size:15px;text-align:center;line-height:1.6}
 .tile.current{outline:3px solid #80ae49}
 #preview{width:100%;height:46dvh;object-fit:contain;display:block}
 #toast{position:fixed;bottom:21%;left:50%;transform:translateX(-50%);color:white;background:#57381eee;padding:12px 24px;border-radius:20px;pointer-events:none;display:none;text-align:center;z-index:8}
-@media(max-width:650px){h1{font-size:4.3vw;left:45%}h1 svg{display:none}header div{gap:4px}:root{--btn:clamp(35px,9vw,46px);--rack:clamp(66px,15vw,86px)}#colors{gap:0}#tray{padding:0 2px}#settings{width:9vw;height:9vw}}
+@media(max-width:650px){h1{font-size:4.3vw;left:46%}h1 svg{display:none}header div{gap:4px}:root{--btn:clamp(35px,9vw,46px);--rack:clamp(66px,15vw,86px)}#colors{gap:0}#tray{padding:0 2px}#settings{width:9vw;height:9vw}}
 @media(orientation:portrait){#book:not(.single){flex-direction:column;align-items:center}.page{width:100%;height:50%}#book.single .page{height:100%}#book:not(.single) #example{height:35%;width:72%}#book:not(.single) #paper{height:65%}}
 @media(max-height:480px){:root{--rack:62px;--btn:37px}h1{font-size:21px}}
 .page{display:grid;place-items:center;min-height:0;min-width:0;grid-template: minmax(0,1fr) / minmax(0,1fr)}
 #preview{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+@media(max-width:530px){h1{display:none}header div{gap:clamp(4px,1.6vw,8px)}}
+@media(max-width:310px){:root{--btn:11vw}header div{gap:3px}}

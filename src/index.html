@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#fff3db">
 <title>지호의 스케치북</title>
 <style>/*CSS*/</style>
@@ -12,12 +13,14 @@
 <header>
  <div>
   <button id="gallery" aria-label="그림 고르기" title="그림 고르기"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" rx="5" fill="#a7d9f2"/><circle cx="21" cy="11" r="3.3" fill="#ffbe32" stroke="none"/><path d="M3 21l7-8 8 9 5-5 6 6q0 5-5 5H8q-5 0-5-5Z" fill="#8bc575"/></svg></button>
-  <button id="view" aria-label="도안만 보기" title="도안만 보기"><svg viewBox="0 0 32 32"><path d="M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8" stroke-width="3.5"/></svg></button>
+  <button id="view" aria-label="도안만 보기" title="도안만 보기"><svg viewBox="0 0 32 32"><path fill="#fffdf5" d="M16 7Q10 4 3 6v20q7-2 13 1 6-3 13-1V6q-7-2-13 1v20"/><path id="fold" d="M7 12h5m-5 5h5m8-5h5m-5 5h5"/></svg></button>
+  <button id="fullscreen" aria-label="전체 화면" title="전체 화면"><svg viewBox="0 0 32 32"><path d="M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8" stroke-width="3.5"/></svg></button>
  </div>
  <h1>지호의 스케치북<svg viewBox="0 0 36 36"><path d="M18 3l4 10 11 2-9 7 2 11-9-6-10 5 3-11-7-8 11-1Z" stroke="#f2a31a" stroke-width="4" fill="#ffe593"/></svg></h1>
  <div>
   <button id="undo" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 32 32"><path d="M12 5l-8 8 8 8M5 13h13q10 0 10 13" stroke-width="4"/></svg></button>
   <button id="redo" aria-label="다시 실행" title="다시 실행" disabled><svg viewBox="0 0 32 32"><path d="M20 5l8 8-8 8m7-8H14Q4 13 4 26" stroke-width="4"/></svg></button>
+  <button id="clear" aria-label="모두 지우기" title="모두 지우기" disabled><svg viewBox="0 0 32 32" stroke-width="2.5"><path fill="#ffb6a1" d="M7 9h18l-1.5 17q-.2 2-2.5 2H11q-2.3 0-2.5-2Z"/><path d="M4 8h24M12 8V5q0-2 2-2h4q2 0 2 2v3M13 14v9m6-9v9"/></svg></button>
   <button id="done" aria-label="작품 완성" title="작품 완성"><svg viewBox="0 0 32 32"><path d="M5 16l7 8L27 8" stroke="#fffdf0" stroke-width="5"/></svg></button>
  </div>
 </header>
