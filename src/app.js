@@ -7,6 +7,9 @@ const get=k=>{try{return localStorage.getItem(base+k)}catch{return null}};
 const set=(k,v)=>{try{localStorage.setItem(base+k,v)}catch{}};
 let size=Number(get('size'))||30, penOnly=get('pen')==='1', large=get('large')==='1';
 let current, ready=false, turn=0, strokes=[], future=[], active=null, color=0, erase=false;
+const decals=$('decals'), ghost=$('ghost'), stickerButton=$('stickers');
+const stickerArt=new Map(), placed=[];
+let sticker=null, stickerSize=1;
 const colors=[['빨강','#f54348'],['주황','#ff8725'],['노랑','#ffcf1d'],['초록','#75bd3a'],['하늘','#30bfec'],['파랑','#3666cf'],['보라','#9756d8'],['분홍','#ff72ae'],['갈색','#935332'],['검정','#393039'],['무지개','linear-gradient(145deg,#ef4858 18%,#ffa82a 19% 32%,#ffe044 33% 46%,#71c35c 47% 60%,#46b9fe 61% 73%,#8c51ce 74%)']];
 const rainbow=['#f94355','#ff9323','#ffcc19','#6abc45','#38bde6','#6667ed','#f569ac'];
 const blank={id:'',title:'자유 그림',revision:'blank'};
@@ -157,7 +160,7 @@ async function openPage(p){
     p.hasRef=!!(p.pair||reference);
     if(p.color&&!reference)toast('채색 예시를 불러오지 못해 도안만 열었어요.');
     const ratio=art?art.naturalWidth/art.naturalHeight/(p.pair?2:1):1.4;
-    for(const c of [lines,paint,sample]){
+    for(const c of [lines,paint,sample,decals]){
       c.width=Math.max(1,Math.round(1440*Math.min(1,ratio)));
       c.height=Math.max(1,Math.round(1440*Math.min(1,1/ratio)));
     }
@@ -208,11 +211,14 @@ function buttons(){
 }
 function redraw(){
   ctx.clearRect(0,0,paint.width,paint.height);
+  placed.length=0;
   for(const s of visibleStrokes()){
+    if(s.sticker){placed.push(s);continue}
+    if(s.peel!=null){placed.splice(s.peel,1);continue}
     let d=0;
     for(let i=0;i<s.points.length;i+=2)d=segment(s,i,d);
   }
-  buttons();
+  restoreStickers();buttons();
 }
 function addPoint(e){
   const r=paint.getBoundingClientRect(),s=active.stroke,a=s.points;
@@ -223,19 +229,26 @@ function addPoint(e){
 }
 function finish(e){
   if(!active||(e?.pointerId!=null&&active.id!==e.pointerId))return;
-  if(e?.type==='pointerup')addPoint(e);
+  if(active.stroke.sticker){
+    ghost.hidden=true;
+    if(e?.type!=='pointerup'){active=null;return}
+    positionSticker(e);placed.push(active.stroke);drawSticker(active.stroke);
+  }else if(e?.type==='pointerup')addPoint(e);
   strokes.push(active.stroke);active=null;future=[];buttons();save();
 }
 paint.onpointerdown=e=>{
   if(!ready||e.button!==0||(penOnly&&e.pointerType==='touch'))return;
   if(active){if(e.pointerType==='pen'&&active.type==='touch')finish();else return}
   e.preventDefault();paint.setPointerCapture(e.pointerId);
+  if(sticker)return startSticker(e);
+  if(erase&&peelSticker(e))return;
   const width=(erase?Math.max(size*1.75,56):size)*Math.max(paint.width,paint.height)/640;
   active={id:e.pointerId,type:e.pointerType,length:0,stroke:{color,eraser:erase,width,points:[]}};
   addPoint(e);
 };
 paint.onpointermove=e=>{
   if(e.pointerId!==active?.id)return;
+  if(active.stroke.sticker)return positionSticker(e);
   const points=e.getCoalescedEvents?.();
   if(points?.length)for(const p of points)addPoint(p);
   else addPoint(e);
@@ -247,6 +260,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
 $('undo').onclick=()=>{if(!ready||active||!strokes.length)return;future.push(strokes.pop());redraw();save()};
 $('redo').onclick=()=>{if(!ready||active||!future.length)return;strokes.push(future.pop());redraw();save()};
 function select(n){
+  chooseSticker(null);
   erase=n===-1;if(!erase)color=n;
   [...$('colors').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
   $('eraser').setAttribute('aria-pressed',String(erase));
@@ -297,7 +311,7 @@ function options(){
 }
 function confirmClear(){
   if(active||!ready||$('clear').disabled)return;
-  dialog('모두 지울까?','<p>지금 그림에 칠한 색만 지워요. 다른 그림은 그대로 남아요.</p><div class="row"><button class="action" id="back">그대로 둘래</button><button class="action warn" id="yes">모두 지우기</button></div>');
+  dialog('모두 지울까?','<p>지금 그림의 색과 스티커를 지워요. 다른 그림은 그대로 남아요.</p><div class="row"><button class="action" id="back">그대로 둘래</button><button class="action warn" id="yes">모두 지우기</button></div>');
   $('back').onclick=()=>popup.close();
   $('yes').onclick=()=>{
     strokes.push(clearMark);future=[];redraw();save();popup.close();
@@ -311,6 +325,7 @@ $('done').onclick=()=>{
   const c=canvas(paint.width,paint.height),x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   x.drawImage(paint,0,0);x.globalCompositeOperation='multiply';x.drawImage(lines,0,0);
+  x.globalCompositeOperation='source-over';x.drawImage(decals,0,0);
   const filename='지호-'+current.title+'.png';
   c.toBlob(blob=>{
     if(!blob){toast('그림을 저장하지 못했어요. 다시 시도해 주세요.');return}
