@@ -279,12 +279,12 @@ function dialog(title,html){
 }
 $('close').onclick=()=>popup.close();
 popup.onclick=e=>{if(e.target!==popup)return; const r=popup.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close()};
-$('gallery').onclick=()=>{
-  if(active)return;
-  dialog('무엇을 그릴까?','<div id="album"></div>');
-  for(const p of pages){
+$('gallery').onclick=()=>{if(!active)showAlbum(pages,current,openPage,'무엇을 그릴까?')};
+function showAlbum(items,selected,choose,title){
+  dialog(title,'<div id="album"></div>');
+  for(const p of items){
     const b=document.createElement('button');
-    b.className='tile'+(p===current?' current':'');
+    b.className='tile'+(p===selected?' current':'');
     if(p===blank)b.innerHTML='<div>＋</div>';
     else {
       const im=new Image();im.loading='lazy';im.alt='';im.src=p.color||p.pair||p.line;
@@ -292,7 +292,7 @@ $('gallery').onclick=()=>{
       b.append(im);
     }
     b.append(document.createTextNode(p.title));
-    b.onclick=()=>{popup.close();if(p!==current)openPage(p)};
+    b.onclick=()=>{popup.close();if(p!==selected)choose(p)};
     $('album').append(b);
   }
 };

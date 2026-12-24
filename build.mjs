@@ -26,8 +26,8 @@ for(const item of data){
   }
 }
 const html=read('src/index.html')
- .replace('/*CSS*/',()=>read('src/style.css'))
+ .replace('/*CSS*/',()=>read('src/style.css')+'\n'+read('src/puzzle.css'))
  .replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
- .replace('/*APP*/',()=>read('src/app.js')+'\n'+read('src/stickers.js'))
+ .replace('/*APP*/',()=>read('src/app.js')+'\n'+read('src/stickers.js')+'\n'+read('src/puzzle.js'))
 fs.writeFileSync('dist/index.html',html)
 console.log('도안 '+data.length+'개 → dist/index.html')
