@@ -41,7 +41,7 @@ git push -u origin main
 
 ### 퍼즐놀이
 
-- 색칠 화면 왼쪽 위 퍼즐 버튼으로 시작하고 퍼즐 화면 오른쪽 위 색칠 버튼으로 돌아갑니다. [퍼즐 바로가기](https://jihoabba.github.io/jiho-sketchbook/#puzzle)로 열어도 됩니다. 그림 버튼에서 다른 퍼즐을 고릅니다.
+- [색칠 화면](https://jihoabba.github.io/jiho-sketchbook/color.html) 왼쪽 위 퍼즐 버튼으로 시작하고 퍼즐 화면 오른쪽 위 색칠 버튼으로 돌아갑니다. [퍼즐 바로가기](https://jihoabba.github.io/jiho-sketchbook/puzzle.html)로 열어도 됩니다. 그림 버튼에서 다른 퍼즐을 고릅니다.
 - PAIR의 왼쪽 그림 또는 별도 채색본을 사용합니다. 흑백 도안만 있는 그림과 빈 도화지는 색칠 화면에만 나옵니다.
 - 4·6·9·16·25조각 중 하나를 고르세요. 쉬운 모드에서는 절반가량이 맞춰져 있고 조각을 고르면 정답 위치가 표시됩니다. 눈 버튼은 밑그림을 켜고 끕니다.
 - 조각을 끌어 놓거나 조각과 자리를 차례로 누르세요. 작은 완성 그림을 누르면 크게 볼 수 있습니다. 둥근 화살표로 현재 퍼즐을 다시 섞을 수 있습니다.
@@ -70,6 +70,6 @@ python3 -m http.server 8080 --directory dist
 
 브라우저에서 http://localhost:8080 을 여세요. 로컬에서 도안을 추가한 뒤에는 다시 빌드하세요. 빌드할 때마다 생성 폴더인 `dist/`를 비우고 새로 만듭니다. 이 폴더 안에는 원본을 두지 마세요. GitHub에서는 푸시할 때 자동으로 실행합니다.
 
-`node build.mjs --single`은 도안까지 내장한 `dist/index.html`을 만듭니다. 이 한 파일을 복사해 브라우저에서 열 수 있습니다. 파일 미리보기 앱에서 스크립트가 동작하지 않거나 로컬 저장이 제한되면 배포된 Pages 주소를 Safari에서 사용하세요.
+`node build.mjs --single`은 도안까지 내장한 `dist/index.html`을 만듭니다. 색칠만 할 때는 이 한 파일로 충분합니다. 두 놀이를 오가려면 color.html과 puzzle.html도 같은 폴더에 복사하세요. 파일 미리보기 앱에서 스크립트가 동작하지 않거나 로컬 저장이 제한되면 배포된 Pages 주소를 Safari에서 사용하세요.
 
 [GitHub Pages 배포 설정 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

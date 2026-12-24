@@ -28,7 +28,7 @@ svg{height:59%;width:59%;stroke:currentColor;stroke-width:2;fill:none;stroke-lin
 button,a{touch-action:manipulation;cursor:pointer;font:inherit;color:inherit;text-decoration:none;border:none;background:none;padding:0}
 button:focus-visible,a:focus-visible{outline:3px solid #326ca5}
 button:disabled{opacity:.42;cursor:default}
-header div button,#close,#settings{display:grid;place-items:center;width:var(--btn);height:var(--btn);border-radius:100%;background:linear-gradient(#fff9ec,#ffe9c4);box-shadow:0 3px 0 #dbae7d,0 5px 7px #7f461c36,inset 0 2px 2px white,inset 0 -2px 5px #ca8e4940;border:1px solid #efd3a6}
+header div button,header div a,#close,#settings{display:grid;place-items:center;width:var(--btn);height:var(--btn);border-radius:100%;background:linear-gradient(#fff9ec,#ffe9c4);box-shadow:0 3px 0 #dbae7d,0 5px 7px #7f461c36,inset 0 2px 2px white,inset 0 -2px 5px #ca8e4940;border:1px solid #efd3a6}
 header div button:active:not(:disabled),#settings:active,.action:active{transform:translateY(2px)}
 #done,.primary{background:linear-gradient(#94be55,#6ba43a);border-color:#638742;box-shadow:0 3px 0 #557c35,0 5px 8px #77552536,inset 0 2px 3px #ffffef88;color:white}
 main{min-height:0;display:grid;place-items:center}

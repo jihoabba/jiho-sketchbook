@@ -1,34 +1,12 @@
-'use strict';
-const $=id=>document.getElementById(id);
 const paint=$('paint'), lines=$('lines'), sample=$('sample'), surface=$('surface');
-const ctx=paint.getContext('2d'), popup=$('popup'), panel=$('panel');
-const base='jiho-v1:'+location.pathname+':';
-const get=k=>{try{return localStorage.getItem(base+k)}catch{return null}};
-const set=(k,v)=>{try{localStorage.setItem(base+k,v)}catch{}};
+const ctx=paint.getContext('2d');
 let size=Number(get('size'))||30, penOnly=get('pen')==='1', large=get('large')==='1';
 let current, ready=false, turn=0, strokes=[], future=[], active=null, color=0, erase=false;
 const decals=$('decals'), ghost=$('ghost'), stickerButton=$('stickers');
 const stickerArt=new Map(), placed=[];
 let sticker=null, stickerSize=1;
-const colors=[['빨강','#f54348'],['주황','#ff8725'],['노랑','#ffcf1d'],['초록','#75bd3a'],['하늘','#30bfec'],['파랑','#3666cf'],['보라','#9756d8'],['분홍','#ff72ae'],['갈색','#935332'],['검정','#393039'],['무지개','linear-gradient(145deg,#ef4858 18%,#ffa82a 19% 32%,#ffe044 33% 46%,#71c35c 47% 60%,#46b9fe 61% 73%,#8c51ce 74%)']];
 const rainbow=['#f94355','#ff9323','#ffcc19','#6abc45','#38bde6','#6667ed','#f569ac'];
-const blank={id:'',title:'자유 그림',revision:'blank'};
 pages.push(blank);
-let toastTimer;
-function toast(msg){
-  clearTimeout(toastTimer); $('toast').textContent=msg; $('toast').style.display='block';
-  toastTimer=setTimeout(()=>$('toast').style.display='none',2700);
-}
-function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function noise(){
-  const c=canvas(140,140),x=c.getContext('2d'),img=x.createImageData(140,140);
-  for(let i=0;i<img.data.length;i+=4){
-    const v=Math.random()*256;
-    img.data.set([v,v,v,255],i);
-  }
-  x.putImageData(img,0,0);document.body.style.setProperty('--noise','url('+c.toDataURL()+')');
-}
-noise();
 // Save only the child's marks in this browser. Keys include the outline revision.
 const session=new Map();
 // A clear is one undo step. Only marks after the last clear belong in storage.
@@ -72,13 +50,6 @@ async function save(){
     tx.objectStore('pages').put(data,k);
   }catch{storageWarning()}
 }
-function image(url){
-  return new Promise((ok,fail)=>{
-    const im=new Image();
-    im.onload=()=>ok(im); im.onerror=()=>fail(new Error('그림을 열 수 없어요.'));
-    im.src=url;
-  })
-}
 function blit(c,im,side){
   const x=c.getContext('2d');
   x.clearRect(0,0,c.width,c.height);
@@ -107,46 +78,6 @@ function layout(){
 new ResizeObserver(layout).observe($('book'));
 function toggle(){if(!ready||!current.hasRef||active)return;large=!large;set('large',+large);layout()}
 $('view').onclick=sample.onclick=toggle;
-// Browser fullscreen is independent of the one/two-page layout.
-const fullButton=$('fullscreen');
-const inFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function syncFullscreen(){
-  const on=inFullscreen();
-  fullButton.title=on?'전체 화면 종료':'전체 화면';
-  fullButton.setAttribute('aria-label',fullButton.title);
-  fullButton.setAttribute('aria-pressed',String(on));
-  fullButton.querySelector('path').setAttribute('d',on?
-    'M4 12h8V4m8 0v8h8m0 8h-8v8m-8 0v-8H4':
-    'M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8');
-  requestAnimationFrame(layout);
-}
-function fullscreenHelp(){
-  if(inFullscreen())return;
-  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
-    toast('이미 홈 화면에서 앱으로 열려 있어요.');
-    return;
-  }
-  dialog('전체 화면을 열 수 없어요','<p>아이패드에서는 Safari 공유 메뉴에서 <b>홈 화면에 추가</b>를 선택해 주세요. 메뉴에 없으면 더 보기를 눌러 보세요.</p><p>‘웹 앱으로 열기’가 보이면 켜고 추가한 뒤, 홈 화면의 아이콘을 누르면 주소창 없이 열려요.</p>');
-}
-fullButton.onclick=async()=>{
-  if(active)return;
-  const root=document.documentElement;
-  const exit=inFullscreen();
-  const action=exit?(document.exitFullscreen||document.webkitExitFullscreen):
-    (root.requestFullscreen||root.webkitRequestFullscreen);
-  try{
-    if(!action)throw new Error('Fullscreen unavailable');
-    await action.call(exit?document:root);
-  }catch{
-    if(exit)toast('기기의 전체 화면 종료 버튼을 눌러 주세요.');
-    else fullscreenHelp();
-  }
-};
-for(const prefix of ['','webkit']){
-  document.addEventListener(prefix+'fullscreenchange',syncFullscreen);
-  document.addEventListener(prefix+'fullscreenerror',fullscreenHelp);
-}
-syncFullscreen();
 async function openPage(p){
   finish();ready=false;
   const t=++turn;
@@ -272,30 +203,7 @@ for(const [i,[name,swatch]] of colors.entries()){
   b.onclick=()=>select(i);$('colors').append(b);
 }
 $('eraser').onclick=()=>select(-1);select(0);
-function dialog(title,html){
-  $('heading').textContent=title;panel.innerHTML=html;
-  if(!popup.open)popup.showModal();
-  popup.scrollTop=0;
-}
-$('close').onclick=()=>popup.close();
-popup.onclick=e=>{if(e.target!==popup)return; const r=popup.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close()};
 $('gallery').onclick=()=>{if(!active)showAlbum(pages,current,openPage,'무엇을 그릴까?')};
-function showAlbum(items,selected,choose,title){
-  dialog(title,'<div id="album"></div>');
-  for(const p of items){
-    const b=document.createElement('button');
-    b.className='tile'+(p===selected?' current':'');
-    if(p===blank)b.innerHTML='<div>＋</div>';
-    else {
-      const im=new Image();im.loading='lazy';im.alt='';im.src=p.color||p.pair||p.line;
-      if(p.pair){im.style.objectFit='cover';im.style.objectPosition='left'}
-      b.append(im);
-    }
-    b.append(document.createTextNode(p.title));
-    b.onclick=()=>{popup.close();if(p!==selected)choose(p)};
-    $('album').append(b);
-  }
-};
 function options(){
   if(active||!ready)return;
   dialog('그리기 설정','<div class="row" id="widths"></div><div class="row"><button class="action" id="pen"></button></div><p>펜슬 전용을 켜면 손으로는 색칠되지 않아요.</p><div class="row"><button class="action warn" id="reset">이 그림 다시 그리기</button></div>');

@@ -31,11 +31,10 @@ function jigsawPieces(count,side){
   const pictures=pages.filter(p=>p.pair||p.color);
   const board=$('board'),ctx=board.getContext('2d'),side=board.width;
   const source=canvas(side,side),tray=$('pieces'),moving=$('moving');
-  const levels=[4,6,9,16,25],colorAlbum=$('gallery').onclick;
+  const levels=[4,6,9,16,25];
   let count=Number(get('pieces')),easy=get('easy')!=='0',hint=get('hint')!=='0';
   if(!levels.includes(count))count=4;
   let picture,parts=[],queue=[],selected=null,drag=null,request=0;
-  const playing=()=>location.hash==='#puzzle';
   const stateKey=()=>JSON.stringify(['puzzle',picture.id,picture.revision,count,easy]);
   const remember=()=>set(stateKey(),JSON.stringify(queue));
   function reset(resume){
@@ -158,7 +157,7 @@ function jigsawPieces(count,side){
     cancelDrag();
     try{
       const im=await image(p.pair||p.color);
-      if(token!==request||!playing())return;
+      if(token!==request)return;
       picture=p;set('puzzlePic',p.id);
       const x=source.getContext('2d');
       x.fillStyle='#fff';x.fillRect(0,0,side,side);
@@ -194,23 +193,10 @@ function jigsawPieces(count,side){
   $('easy').onclick=()=>{if(picture){easy=!easy;set('easy',+easy);reset(true)}};
   $('restart').onclick=$('replay').onclick=()=>{if(picture)reset(false)};
   $('nextPic').onclick=()=>load(pictures[(pictures.indexOf(picture)+1)%pictures.length]);
-  $('switchGame').onclick=()=>{if(!active)location.hash='puzzle'};
-  $('backPaint').onclick=()=>{location.hash='color'};
-  function route(){
-    const game=playing()&&pictures.length>0;
-    if(popup.open)popup.close();
-    finish();cancelDrag();request++;
-    document.body.classList.toggle('playing',game);
-    document.title=game?'지호의 퍼즐놀이':'지호의 스케치북';
-    $('gallery').onclick=game?()=>{if(!drag)showAlbum(pictures,picture,load,'어떤 퍼즐을 맞출까?')}:colorAlbum;
-    if(game){
-      const id=picture?.id||current?.id||get('puzzlePic')||get('last');
-      load(pictures.find(p=>p.id===id)||pictures.find(p=>p.title==='두 돌 생일')||pictures[0]);
-    }else requestAnimationFrame(layout);
-  }
-  $('switchGame').hidden=!pictures.length;
-  window.addEventListener('hashchange',route);
+  $('gallery').onclick=()=>{if(!drag)showAlbum(pictures,picture,load,'어떤 퍼즐을 맞출까?')};
   window.addEventListener('resize',cancelDrag);
   window.addEventListener('pagehide',cancelDrag);
-  route();
+  if(!pictures.length){toast('퍼즐 그림이 없어요.');return}
+  const id=get('puzzlePic')||get('last');
+  load(pictures.find(p=>p.id===id)||pictures.find(p=>p.title==='두 돌 생일')||pictures[0]);
 })();

@@ -15,3 +15,17 @@ test('prefer separate files and same stem for unsuffixed outline',()=>{
  assert.ok(a.line&&a.color&&!a.pair)
  assert.equal(collect([]).length,0)
 })
+
+test('separate coloring and puzzle documents with reciprocal links', async()=>{
+  const {readFileSync}=await import('node:fs')
+  await import('./build.mjs')
+  const html=name=>readFileSync('dist/'+name+'.html','utf8')
+  const color=html('color'),puzzle=html('puzzle')
+  assert.match(color,/id="paint"/)
+  assert.doesNotMatch(color,/id="board"|function jigsawPieces/)
+  assert.match(puzzle,/id="board"/)
+  assert.doesNotMatch(puzzle,/id="paint"|function openPage/)
+  assert.match(puzzle,/<a href="color.html"/)
+  if(html('index').includes('id="switchGame"'))assert.match(color,/<a href="puzzle.html"/)
+  assert.match(html('index'),/location.replace\('puzzle.html'\)/)
+})

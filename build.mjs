@@ -25,9 +25,26 @@ for(const item of data){
     else {fs.writeFileSync('dist/'+url,buf); item[key]=url}
   }
 }
-const html=read('src/index.html')
+const template=read('src/index.html')
  .replace('/*CSS*/',()=>read('src/style.css')+'\n'+read('src/puzzle.css'))
  .replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
- .replace('/*APP*/',()=>read('src/app.js')+'\n'+read('src/stickers.js')+'\n'+read('src/puzzle.js'))
-fs.writeFileSync('dist/index.html',html)
-console.log('도안 '+data.length+'개 → dist/index.html')
+function render(mode){
+  const game=mode==='puzzle'
+  const scripts=game?['shared','puzzle']:['shared','app','stickers']
+  let html=template
+    .replace(/<!--(color|puzzle)-->([\s\S]*?)<!--\/\1-->/g,(_,name,content)=>name===mode?content:'')
+    .replace('/*APP*/',()=>scripts.map(name=>read('src/'+name+'.js')).join('\n'))
+  if(game)html=html.replace('<body>','<body class="playing">').replace('지호의 스케치북','지호의 퍼즐놀이')
+  else if(!data.some(p=>p.color||p.pair))html=html.replace(/<a href="puzzle.html".*?<\/a>/,'')
+  return html
+}
+const color=render('color')
+fs.writeFileSync('dist/color.html',color)
+fs.writeFileSync('dist/puzzle.html',render('puzzle'))
+// Keep old home-screen bookmarks working without mounting both games.
+fs.writeFileSync('dist/index.html',color.replace('</head>',`<script>
+function legacyPuzzle(){if(location.hash==='#puzzle')location.replace('puzzle.html')}
+legacyPuzzle()
+window.addEventListener('hashchange',legacyPuzzle)
+</script></head>`))
+console.log('도안 '+data.length+'개 → dist/index.html, color.html, puzzle.html')
